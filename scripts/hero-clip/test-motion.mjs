@@ -673,6 +673,38 @@ test('Safari bar tint strips follow the dark hero and step aside for light secti
   assert.equal(await page.$eval('.edge-tint', el => getComputedStyle(el).display), 'none');
 });
 
+// The published site self-hosts its libraries and fonts in docs/vendor. One
+// request to another origin means a visitor's browser contacted a third party.
+for (const [route, family] of [
+  ['/', null],
+  ['/examples/local/index.html', 'Cormorant Garamond'],
+  ['/examples/saas/index.html', 'Syne'],
+  ['/examples/commerce/index.html', 'Syne'],
+  ['/kit/index.html', null],
+  ['/examples/vgpu/demo/index.html', null],
+]) {
+  test(`${route} loads with no third-party request`, async page => {
+    const foreign = [];
+    const failed = [];
+    page.on('request', request => {
+      const target = request.url();
+      if (/^https?:/.test(target) && !target.startsWith(url)) foreign.push(target);
+    });
+    page.on('response', response => {
+      if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) failed.push(`${response.status()} ${response.url()}`);
+    });
+    await page.goto(url + route, { waitUntil: 'networkidle0' });
+    assert.deepEqual(foreign, [], 'requests left the site');
+    assert.deepEqual(failed, [], 'a self-hosted file is missing');
+    if (family) {
+      await page.evaluate(() => document.fonts.ready);
+      const loaded = await page.evaluate(name => [...document.fonts].some(face =>
+        face.family.replace(/['"]/g, '') === name && face.status === 'loaded'), family);
+      assert.ok(loaded, `${family} must load from docs/vendor/fonts`);
+    }
+  });
+}
+
 test('docs remains readable without JavaScript and exposes real example links', async page => {
   await page.setViewport({ width: 320, height: 800, deviceScaleFactor: 1 });
   await page.setJavaScriptEnabled(false);

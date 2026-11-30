@@ -44,6 +44,8 @@ Edit `template/config.js`. For this speaker page, replace the placeholder fields
 
 Then run `node skills/motion-website/scripts/bake_template.mjs template`. It writes the config into `template/index.html`: the copy, the sections, the `<title>` (`Arc One - Sound from every side.`) and the meta description. The page fills itself from config at runtime, but crawlers and visitors without JavaScript read the static markup.
 
+Before the page goes live, run `node skills/motion-website/scripts/vendor_template.mjs template`. It copies GSAP, Lenis and the two fonts into `template/vendor/` so the published page requests nothing from esm.sh or Google Fonts.
+
 Keep `animationDescription` literal. The canvas is hidden from assistive technology, so this text is the description of the motion sequence.
 
 Preview the result:

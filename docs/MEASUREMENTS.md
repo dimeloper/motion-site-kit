@@ -8,25 +8,32 @@ GPU behaviour are kept apart so that one number does not stand in for another.
 
 `scripts/hero-clip/measure-pages.mjs` opens each page at 390×844, DPR 2, with
 the cache disabled. It waits for the hero to reach ready and the network to go
-idle, then sums the encoded bytes Chrome's DevTools protocol reports. Pinned npm
-modules replace the CDN imports and are served uncompressed. External font
-requests are included. The script does not scroll, so lazy images below the
-fold are excluded. [Raw observations](page-resource-measurements.json).
-This table was observed again on 30 November 2026 with Chrome 158, after
-Halo's images were encoded as WebP.
+idle, then sums the encoded bytes Chrome's DevTools protocol reports. The
+libraries and fonts are the self-hosted files in `docs/vendor`, served
+uncompressed, and no page requested another origin. The script does not
+scroll, so lazy images below the fold are excluded.
+[Raw observations](page-resource-measurements.json). This table was observed
+again on 30 November 2026 with Chrome 158, after Halo's images were encoded as
+WebP and the libraries and fonts were self-hosted.
 
 | Page | Observed bytes |
 | --- | ---: |
-| Docs home (frame scrub) | 1,239,148 |
-| Harbor | 4,196,949 |
-| Vortex | 2,240,573 |
-| Halo | 3,665,784 |
-| Fold | 600,932 |
+| Docs home (frame scrub) | 1,239,137 |
+| Harbor | 3,591,248 |
+| Vortex | 1,634,936 |
+| Halo | 3,060,605 |
+| Fold | 600,918 |
 
 Every page reached ready with no failed requests. The pages carry different
-content, so these totals are not an engine speed ranking. The harness serves
-the full uncompressed Three.js module; a production host that bundles and
-compresses it will transfer less. Fold is already bundled.
+content, so these totals are not an engine speed ranking. The three WebGL
+examples each fell by about 605,000 bytes when the libraries moved into
+`docs/vendor`. That is the minified Three.js build (691,648 bytes) replacing
+the unminified module (1,314,681 bytes) this harness used to serve in place of
+the CDN, so it is a change in what was measured, not a saving a visitor saw:
+esm.sh served its own minified build. Of each example's total, between 1.5 and
+1.7 MB is `docs/vendor`, including 74 to 113 KB of fonts. The files are served
+uncompressed here; GitHub Pages compresses JavaScript in transit, so a visitor
+transfers less. Fold is already bundled.
 
 Harbor's and Halo's delivery images are WebP encodings of the original JPEGs.
 That cut Harbor's two assets by 75.7% and Halo's four by 61.4% (2,066,150 to

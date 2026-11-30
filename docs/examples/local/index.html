@@ -6,8 +6,8 @@
   <title>Harbor Oven — Bread in the morning. Soup by noon.</title>
   <meta name="description" content="A neighbourhood oven. Sourdough, a short lunch, and a board on the door that changes with the market." />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Self-hosted fonts; scripts/vendor_docs.mjs writes this file. -->
+  <link rel="stylesheet" href="../../vendor/fonts/fonts.css" />
 
   <link rel="preload" as="image" href="images/loaf.webp" fetchpriority="high" />
   <link rel="stylesheet" href="src/styles.css?v=2" />
@@ -15,11 +15,11 @@
   <script type="importmap">
   {
     "imports": {
-      "lenis": "https://esm.sh/lenis@1.3.26",
-      "gsap": "https://esm.sh/gsap@3.15.0",
-      "gsap/ScrollTrigger": "https://esm.sh/gsap@3.15.0/ScrollTrigger",
-      "three": "https://esm.sh/three@0.170.0",
-      "three/addons/": "https://esm.sh/three@0.170.0/examples/jsm/"
+      "lenis": "../../vendor/lenis/dist/lenis.mjs",
+      "gsap": "../../vendor/gsap/index.js",
+      "gsap/ScrollTrigger": "../../vendor/gsap/ScrollTrigger.js",
+      "three": "../../vendor/three/build/three.module.min.js",
+      "three/addons/": "../../vendor/three/examples/jsm/"
     }
   }
   </script>
@@ -401,7 +401,7 @@
 
   <div class="progress" aria-hidden="true"></div>
 
-  <script type="module" src="src/bind.js?v=design-19"></script>
+  <script type="module" src="src/bind.js?v=design-20"></script>
   <script type="module" src="src/page.js?v=17"></script>
   <script type="module" src="src/motion.js?v=18"></script>
 </body>

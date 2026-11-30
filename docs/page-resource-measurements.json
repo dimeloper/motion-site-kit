@@ -1,7 +1,7 @@
 {
-  "observedAt": "2026-11-30T15:32:51.341Z",
+  "observedAt": "2026-11-30T16:32:26.246Z",
   "browser": "Chrome/158.0.8127.37",
-  "method": "Cold-cache local HTTP harness at 390x844 DPR2; no network throttling. Pinned npm modules replace CDN imports and are served uncompressed. CDP encodedDataLength includes HTTP overhead; external font requests are included when successful. No scroll/lazy below-fold load. Behavioral software-GPU flags enabled; these are resource observations, not production timing or phone benchmarks.",
+  "method": "Cold-cache local HTTP harness at 390x844 DPR2; no network throttling. Libraries and fonts are the self-hosted files in docs/vendor, served uncompressed. CDP encodedDataLength includes HTTP overhead. No scroll/lazy below-fold load. Behavioral software-GPU flags enabled; these are resource observations, not production timing or phone benchmarks.",
   "observations": [
     {
       "route": "/",
@@ -12,7 +12,7 @@
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 1239148
+      "encodedNetworkBytes": 1239137
     },
     {
       "route": "/examples/local/index.html",
@@ -22,7 +22,7 @@
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 4196949
+      "encodedNetworkBytes": 3591248
     },
     {
       "route": "/examples/saas/index.html",
@@ -32,7 +32,7 @@
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 2240573
+      "encodedNetworkBytes": 1634936
     },
     {
       "route": "/examples/commerce/index.html",
@@ -42,7 +42,7 @@
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 3665784
+      "encodedNetworkBytes": 3060605
     },
     {
       "route": "/examples/vgpu/demo/index.html",
@@ -51,7 +51,7 @@
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 600932
+      "encodedNetworkBytes": 600918
     }
   ]
 }

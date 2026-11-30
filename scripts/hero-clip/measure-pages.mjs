@@ -56,7 +56,7 @@ try {
     await page.close();
   }
   const result = { observedAt: new Date().toISOString(), browser: await browser.version(),
-    method: 'Cold-cache local HTTP harness at 390x844 DPR2; no network throttling. Pinned npm modules replace CDN imports and are served uncompressed. CDP encodedDataLength includes HTTP overhead; external font requests are included when successful. No scroll/lazy below-fold load. Behavioral software-GPU flags enabled; these are resource observations, not production timing or phone benchmarks.',
+    method: 'Cold-cache local HTTP harness at 390x844 DPR2; no network throttling. Libraries and fonts are the self-hosted files in docs/vendor, served uncompressed. CDP encodedDataLength includes HTTP overhead. No scroll/lazy below-fold load. Behavioral software-GPU flags enabled; these are resource observations, not production timing or phone benchmarks.',
     observations };
   const destination = resolve(process.env.MOTION_METRICS_OUT ?? resolve(repo, 'out/page-measurements.json'));
   await mkdir(resolve(destination, '..'), { recursive: true });

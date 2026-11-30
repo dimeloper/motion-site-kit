@@ -1,68 +1,17 @@
 #!/usr/bin/env bash
 #
-# Vendor GSAP and Lenis into template/vendor/ and point the import map at them.
+# Self-host the template's libraries and fonts: GSAP and Lenis into
+# template/vendor/, the config's web fonts into template/vendor/fonts/, and the
+# import map and font link in template/index.html pointed at them.
 #
-# Optional. The template ships with a CDN import map so it runs from any static
-# host with no toolchain. Run this when you want the site to have no third-party
-# runtime dependency — client work, air-gapped review, or simply not wanting a
-# CDN outage to take the hero with it.
+# This is a shortcut for the repository root. The work is done by the script
+# inside the skill, so a copied skill directory has it too:
 #
-#   ./scripts/vendor.sh
+#   node skills/motion-website/scripts/vendor_template.mjs template
+#
+# Arguments are passed through, e.g. ./scripts/vendor.sh --subsets latin,latin-ext
 #
 set -euo pipefail
-
-GSAP_VERSION="${GSAP_VERSION:-3.15.0}"
-LENIS_VERSION="${LENIS_VERSION:-1.3.26}"
-
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-vendor="$root/template/vendor"
-staging="$(mktemp -d)"
-trap 'rm -rf "$staging"' EXIT
-
-command -v npm >/dev/null || { echo "error: npm is required to vendor dependencies" >&2; exit 1; }
-
-echo "installing gsap@$GSAP_VERSION lenis@$LENIS_VERSION ..."
-(cd "$staging" && npm install --silent --no-audit --no-fund \
-  "gsap@$GSAP_VERSION" "lenis@$LENIS_VERSION" >/dev/null)
-
-rm -rf "$vendor"
-mkdir -p "$vendor/gsap" "$vendor/lenis"
-
-# GSAP's ESM entry points live at the package root and use relative imports, so
-# the module graph has to come across intact — copying index.js alone breaks it.
-for entry in index.js gsap-core.js CSSPlugin.js ScrollTrigger.js Observer.js utils; do
-  cp -R "$staging/node_modules/gsap/$entry" "$vendor/gsap/"
-done
-
-# lenis.mjs is a single self-contained module.
-cp "$staging/node_modules/lenis/dist/lenis.mjs" "$vendor/lenis/lenis.mjs"
-
-# Rewrite the import map in place.
-python3 - "$root/template/index.html" <<'PY'
-import re, sys, pathlib
-
-path = pathlib.Path(sys.argv[1])
-html = path.read_text()
-local = '''  {
-    "imports": {
-      "lenis": "vendor/lenis/lenis.mjs",
-      "gsap": "vendor/gsap/index.js",
-      "gsap/ScrollTrigger": "vendor/gsap/ScrollTrigger.js"
-    }
-  }
-  '''
-updated, n = re.subn(
-    r'(<script type="importmap">)(.*?)(</script>)',
-    lambda m: m.group(1) + "\n" + local + m.group(3),
-    html,
-    flags=re.DOTALL,
-)
-if n != 1:
-    sys.exit("error: could not locate exactly one <script type=\"importmap\"> block")
-path.write_text(updated)
-print("rewrote import map -> local vendor paths")
-PY
-
-printf 'gsap %s + lenis %s vendored into template/vendor (%s)\n' \
-  "$GSAP_VERSION" "$LENIS_VERSION" "$(du -sh "$vendor" | cut -f1)"
-echo "note: template/vendor/ is gitignored by default; remove that line to commit it."
+command -v node >/dev/null || { echo "error: node is required to vendor dependencies" >&2; exit 1; }
+exec node "$root/skills/motion-website/scripts/vendor_template.mjs" "$root/template" "$@"

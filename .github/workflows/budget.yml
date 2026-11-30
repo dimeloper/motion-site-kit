@@ -52,12 +52,14 @@ jobs:
           cache: npm
           cache-dependency-path: scripts/hero-clip/package-lock.json
       - run: npm ci --prefix scripts/hero-clip
+      - name: Check the self-hosted libraries and fonts in docs/vendor
+        run: node scripts/vendor_docs.mjs --check
       - run: npm ci --prefix docs/examples/vgpu
       - name: Verify vgpu published build and bundle budgets
         run: npm run check --prefix docs/examples/vgpu
       - name: Check the template HTML is baked from its config
         run: node skills/motion-website/scripts/bake_template.mjs template --check
-      - name: Frame cache, ladder, bake and config unit tests
+      - name: Frame cache, ladder, bake, vendoring and config unit tests
         run: node --test tests/*.mjs
       - name: Browser regression tests
         env:

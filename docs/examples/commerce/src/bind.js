@@ -5,32 +5,8 @@
 import { CONFIG } from '../config.js?v=13';
 import { compose, planPage } from '../../../kit/compose.js?v=14';
 
-const SYSTEM_FONTS = new Set([
-  'georgia', 'serif', 'sans-serif', 'monospace', 'system-ui',
-  'ui-sans-serif', 'ui-serif', 'ui-monospace', '-apple-system',
-  'blinkmacsystemfont', 'arial', 'helvetica', 'avenir next',
-]);
-
 const get = (path, source = CONFIG) =>
   path.split('.').reduce((value, key) => (value == null ? value : value[key]), source);
-
-function familyName(stack) {
-  return (stack || '').split(',')[0].replace(/['"]/g, '').trim();
-}
-
-function loadFonts() {
-  const families = [CONFIG.brand.displayFont, CONFIG.brand.bodyFont]
-    .map(familyName)
-    .filter((name, index, all) => name && !SYSTEM_FONTS.has(name.toLowerCase()) && all.indexOf(name) === index);
-  if (!families.length) return;
-  const params = families
-    .map((name) => `family=${encodeURIComponent(name)}:ital,wght@0,400;0,500;0,600;0,700;1,400`)
-    .join('&');
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = `https://fonts.googleapis.com/css2?${params}&display=swap`;
-  document.head.appendChild(link);
-}
 
 function applyBrand() {
   const { brand } = CONFIG;
@@ -71,7 +47,6 @@ function renderNav() {
   }
 }
 
-loadFonts();
 applyBrand();
 bindText();
 renderNav();

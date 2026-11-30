@@ -1,6 +1,6 @@
 # Example assets
 
-Every image, model and font the examples ship, where it came from and on what
+Every image, model, font and library the examples ship, where it came from and on what
 terms. The MIT license in this repository covers code. It does not cover the
 files below, each of which carries its own terms.
 
@@ -45,6 +45,31 @@ Vortex ships no model. Its band is built in code in `saas/src/scene.js`.
 Manrope is self-hosted under the SIL Open Font License. The license text sits
 next to each copy: `../assets/MANROPE-LICENSE.txt` and in `vgpu/demo/` and
 `vgpu/source/public/`.
+
+The examples' fonts are self-hosted in `../vendor/fonts/`, downloaded from
+Google Fonts by `scripts/vendor_docs.mjs` on 30 November 2026 as the Latin and
+Latin Extended subsets. `fonts.json` there records the request and the files.
+
+| Family | Used by | Terms |
+| --- | --- | --- |
+| Cormorant Garamond | Harbor | SIL Open Font License 1.1; `CORMORANT-GARAMOND-LICENSE.txt` |
+| Outfit | Harbor | SIL Open Font License 1.1; `OUTFIT-LICENSE.txt` |
+| Syne | Vortex, Halo | SIL Open Font License 1.1; `SYNE-LICENSE.txt` |
+| IBM Plex Sans | Vortex | SIL Open Font License 1.1, reserved font name "Plex"; `IBM-PLEX-SANS-LICENSE.txt` |
+| Figtree | Halo | SIL Open Font License 1.1; `FIGTREE-LICENSE.txt` |
+
+## Libraries
+
+The published site loads these from `../vendor/`, copied by
+`scripts/vendor_docs.mjs` from the npm packages pinned in
+`scripts/hero-clip/package.json`. `vendor.json` lists every file, and
+`vendor_docs.mjs --check` compares each with the installed package.
+
+| Library | Version | Terms |
+| --- | --- | --- |
+| GSAP with ScrollTrigger | 3.15.0 | GSAP's standard "no charge" license, not MIT; `gsap/NOTICE.txt` links it |
+| Lenis | 1.3.26 | MIT; `lenis/LICENSE` |
+| Three.js (minified module build and the addons the examples import) | 0.170.0 | MIT; `three/LICENSE` |
 
 ## Adding an asset
 

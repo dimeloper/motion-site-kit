@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Halo</title>
   <meta name="description" content="Halo is a studio for brand, motion, and immersive web." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Self-hosted fonts; scripts/vendor_docs.mjs writes this file. -->
+  <link rel="stylesheet" href="../../vendor/fonts/fonts.css" />
   <link rel="preload" as="image" href="images/poster.webp" fetchpriority="high" />
   <link rel="stylesheet" href="../../kit/sections.css?v=14" />
   <link rel="stylesheet" href="src/styles.css?v=design-13" />
   <script type="importmap">
   {
     "imports": {
-      "lenis": "https://esm.sh/lenis@1.3.26",
-      "gsap": "https://esm.sh/gsap@3.15.0",
-      "gsap/ScrollTrigger": "https://esm.sh/gsap@3.15.0/ScrollTrigger",
-      "three": "https://esm.sh/three@0.170.0",
-      "three/addons/": "https://esm.sh/three@0.170.0/examples/jsm/"
+      "lenis": "../../vendor/lenis/dist/lenis.mjs",
+      "gsap": "../../vendor/gsap/index.js",
+      "gsap/ScrollTrigger": "../../vendor/gsap/ScrollTrigger.js",
+      "three": "../../vendor/three/build/three.module.min.js",
+      "three/addons/": "../../vendor/three/examples/jsm/"
     }
   }
   </script>
@@ -115,7 +115,7 @@
     </p>
   </div>
 
-  <script type="module" src="src/bind.js?v=design-13"></script>
+  <script type="module" src="src/bind.js?v=design-14"></script>
   <script type="module" src="src/page.js?v=13"></script>
   <script type="module" src="src/motion.js?v=13"></script>
 </body>
