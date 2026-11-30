@@ -1,17 +1,18 @@
 {
-  "observedAt": "2026-09-25T20:49:21.363Z",
-  "browser": "Chrome/153.0.8010.54",
+  "observedAt": "2026-11-30T15:32:51.341Z",
+  "browser": "Chrome/158.0.8127.37",
   "method": "Cold-cache local HTTP harness at 390x844 DPR2; no network throttling. Pinned npm modules replace CDN imports and are served uncompressed. CDP encodedDataLength includes HTTP overhead; external font requests are included when successful. No scroll/lazy below-fold load. Behavioral software-GPU flags enabled; these are resource observations, not production timing or phone benchmarks.",
   "observations": [
     {
       "route": "/",
       "hero": {
         "hero": "",
-        "motion": "ready"
+        "motion": "ready",
+        "edgeTint": "#0e130b"
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 1235548
+      "encodedNetworkBytes": 1239148
     },
     {
       "route": "/examples/local/index.html",
@@ -21,7 +22,7 @@
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 4196181
+      "encodedNetworkBytes": 4196949
     },
     {
       "route": "/examples/saas/index.html",
@@ -31,7 +32,7 @@
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 2239785
+      "encodedNetworkBytes": 2240573
     },
     {
       "route": "/examples/commerce/index.html",
@@ -41,7 +42,7 @@
       },
       "networkSettled": true,
       "failures": [],
-      "encodedNetworkBytes": 3919456
+      "encodedNetworkBytes": 3665784
     },
     {
       "route": "/examples/vgpu/demo/index.html",

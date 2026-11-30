@@ -723,7 +723,7 @@ test('docs copy controls and catalog search, selection and config work', async p
 test('falsy renderer guards never print as text', async page => {
   await page.goto(`${url}/kit/preview.html?recipe=studio`);
   const text = await page.evaluate(async () => {
-    const { compose } = await import('/kit/compose.js?v=13');
+    const { compose } = await import('/kit/compose.js?v=14');
     const host = document.createElement('div');
     compose(host, [{ type: 'spotlight-stage', id: 's', headline: 'Stage', image: { src: 'x.webp', alt: '' }, thumbs: [] }], { warn: false });
     return host.textContent.trim();

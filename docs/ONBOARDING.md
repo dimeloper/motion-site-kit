@@ -34,7 +34,7 @@ bash scripts/use-demo-frames.sh
 python3 -m http.server 8081 --directory template
 ```
 
-Open <http://localhost:8081>. Edit `template/config.js` to change the copy, colors, fonts and sections. Reload to see the change. The frame runtime stays unchanged between projects. The landing page runs a copy of it; if you change `template/src`, run `python3 scripts/sync_engine.py --write`.
+Open <http://localhost:8081>. Edit `template/config.js` to change the copy, colors, fonts and sections. Reload to see the change. Before publishing, run `node skills/motion-website/scripts/bake_template.mjs template` so the static HTML carries the same text for visitors and crawlers without JavaScript. The frame runtime stays unchanged between projects. The landing page runs a copy of it; if you change `template/src`, run `python3 scripts/sync_engine.py --write`.
 
 When you have a source clip, follow the [frame pipeline](../skills/motion-website/references/frame-pipeline.md). That step requires FFmpeg and Pillow with AVIF support. Run the budget gate before publishing the new frames.
 

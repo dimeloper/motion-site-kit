@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Check the self-contained GLBs and first-party JS that live examples ship.
+"""Check the self-contained GLBs, images and first-party JS that live examples ship.
 
 2 MiB per model allows modest headroom above the current ~1.1 MiB largest
 compressed model; 128 KiB of first-party JS allows >3x the current largest
-example. These are separate ceilings, not increases to the frame budget.
+example. A delivered image may weigh 640 KiB, just above the largest today
+(Harbor's board.webp, 585 KiB), and a hero poster 256 KiB, against a largest
+of 163 KiB (Harbor's loaf.webp): the poster is the LCP image, so it gets the
+tighter ceiling. Masters recorded in docs/image-optimization.json are exempt
+from the ceilings because no page may load them, which is checked here too.
+These are separate ceilings, not increases to the frame budget.
 External CDN modules and actual page transfer still need browser measurement.
 """
 import json
@@ -15,6 +20,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_LIMIT = 2 * 1024 * 1024
 JS_LIMIT = 128 * 1024
+IMAGE_LIMIT = 640 * 1024
+POSTER_LIMIT = 256 * 1024
+POSTER = re.compile(r'<img\b[^>]*\bclass="hero__poster"[^>]*\bsrc="images/([^"]+)"')
 
 
 def referenced_text(root):
@@ -22,17 +30,22 @@ def referenced_text(root):
     docs = root / 'docs'
     files = [p for pattern in ('**/*.js', '**/*.html', '**/*.css') for p in docs.glob(pattern)
              if 'node_modules' not in p.parts and '/vgpu/' not in str(p)]
-    text = '\n'.join(p.read_text(errors='ignore') for p in files)
-    optimisation = docs / 'image-optimization.json'
-    if optimisation.exists():
-        # Retained masters the delivery WebPs are encoded from.
-        text += '\n'.join(Path(item['source']).name for item in json.loads(optimisation.read_text()))
-    return text
+    return '\n'.join(p.read_text(errors='ignore') for p in files)
+
+
+def masters(root):
+    """Retained sources the delivery WebPs are encoded from, as paths under docs/examples."""
+    optimisation = root / 'docs/image-optimization.json'
+    if not optimisation.exists():
+        return set()
+    return {Path(item['source']).relative_to('docs/examples').as_posix()
+            for item in json.loads(optimisation.read_text())}
 
 
 def check(root=ROOT):
     failures = []
     everything = referenced_text(root)
+    retained = masters(root)
     for name in ('local', 'saas', 'commerce'):
         folder = root / 'docs/examples' / name
         models = list((folder / 'models').glob('*.glb'))
@@ -43,9 +56,36 @@ def check(root=ROOT):
         for path in models:
             if path.name not in source:
                 failures.append(f'{name}/{path.name}: not referenced by the example; delete it')
-        for image in sorted((folder / 'images').glob('*')):
-            if image.is_file() and image.name not in everything:
-                failures.append(f'{name}/images/{image.name}: not referenced by any page, style or script; delete it')
+        page = folder / 'index.html'
+        poster = POSTER.search(page.read_text()) if page.is_file() else None
+        images = sorted(p for p in (folder / 'images').glob('*') if p.is_file())
+        # An example with images but no recognisable poster would skip the
+        # tighter ceiling without saying so; fail instead.
+        if images and not poster:
+            failures.append(f'{name}: cannot find <img class="hero__poster" src="images/..."> in index.html, '
+                            'so the poster ceiling cannot be checked')
+        if poster and not (folder / 'images' / poster.group(1)).is_file():
+            failures.append(f'{name}: poster images/{poster.group(1)} does not exist')
+        for image in images:
+            label = f'{name}/images/{image.name}'
+            used = f'images/{image.name}' in everything
+            if label in retained:
+                # A master is kept for re-encoding. A page that loads it has
+                # bypassed the delivery copy and its ceiling.
+                if used:
+                    failures.append(f'{label}: a page loads this master; point it at the encoded WebP')
+                continue
+            if not used:
+                failures.append(f'{label}: not referenced by any page, style or script; delete it')
+                continue
+            is_poster = bool(poster) and poster.group(1) == image.name
+            limit = POSTER_LIMIT if is_poster else IMAGE_LIMIT
+            size = image.stat().st_size
+            kind = 'poster' if is_poster else 'image'
+            if size > limit:
+                failures.append(f'{label}: {kind} is {size:,} bytes, above {limit:,}; '
+                                'encode it with scripts/optimize_example_images.py')
+            print(f'{label}: {size:,} / {limit:,} bytes ({kind})')
         for referenced in sorted(set(re.findall(r'models/([\w.-]+\.glb)', source))):
             if not (folder / 'models' / referenced).is_file():
                 failures.append(f'{name}: references models/{referenced}, which does not exist')

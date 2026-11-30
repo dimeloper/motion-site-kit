@@ -1,5 +1,5 @@
-import { compose, FAMILIES } from './compose.js?v=13';
-import { CATALOG } from './catalog.js?v=13';
+import { compose, FAMILIES } from './compose.js?v=14';
+import { CATALOG } from './catalog.js?v=14';
 const list = document.querySelector('.catalog-families');
 const search = document.querySelector('#family-search');
 const preview = document.querySelector('[data-kit]');

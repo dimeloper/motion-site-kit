@@ -3,7 +3,7 @@ const image = (src, alt, width = 1600, height = 1200) => ({ src, alt, width, hei
 const loaf = image('../examples/local/images/loaf.webp', 'A flour-dusted sourdough loaf');
 const bread = image('../examples/local/images/board.webp', 'Sliced bread with jam', 1600, 2000);
 const ring = image('../examples/saas/images/lock.jpg', 'A titanium ring', 1600, 900);
-const pillar = image('../examples/commerce/images/pillar.jpg', 'A limestone pillar', 1200, 1600);
+const pillar = image('../examples/commerce/images/pillar.webp', 'A limestone pillar', 1200, 1600);
 const silver = image('../examples/vgpu/demo/poster.png', 'Fold in silver', 1200, 900);
 const gold = image('../examples/vgpu/demo/poster-champagne.png', 'Fold in champagne', 1200, 900);
 const project = (title, discipline, src, href, body) => ({ title, discipline, image: image(src, `${title} website preview`), href, body });
