@@ -55,7 +55,9 @@ jobs:
       - run: npm ci --prefix docs/examples/vgpu
       - name: Verify vgpu published build and bundle budgets
         run: npm run check --prefix docs/examples/vgpu
-      - name: Frame cache, ladder and config unit tests
+      - name: Check the template HTML is baked from its config
+        run: node skills/motion-website/scripts/bake_template.mjs template --check
+      - name: Frame cache, ladder, bake and config unit tests
         run: node --test tests/*.mjs
       - name: Browser regression tests
         env:

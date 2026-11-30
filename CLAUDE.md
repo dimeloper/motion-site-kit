@@ -24,10 +24,11 @@ page, not here.
 ## Invariants — don't break these without a deliberate decision
 
 **`template/config.js` is the only file that changes per frame-scrub project.**
-Copy, colours, fonts, section order. The one exception is the static `<title>`
-and meta description in `template/index.html`: `bind.js` rewrites both from
-config, but crawlers and no-JS visitors read them before it runs, so they are
-set by hand to match. If you find yourself editing
+Copy, colours, fonts, section order. `template/index.html` carries the same
+values as static markup, because crawlers and no-JS visitors read it before
+`bind.js` runs, but it is generated: `scripts/bake_template.mjs` in the skill
+writes it from config and `tests/test_bake.mjs` fails when the two differ.
+Never edit the baked text by hand. If you find yourself editing
 `template/src/motion.js` to build a specific site, something has leaked; push
 it back into config. The WebGL examples are explicit forks with their own
 runtime in `docs/examples/shared/`. Do not fold them into the frame engine.

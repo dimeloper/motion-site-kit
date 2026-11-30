@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" style="--brand-primary: #0B5FFF; --brand-ink: #000000; --brand-paper: #EDE8DF; --font-display: &quot;Instrument Serif&quot;, Georgia, serif; --font-body: &quot;Inter&quot;, system-ui, -apple-system, sans-serif">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- bind.js rewrites these from config.js, but crawlers and no-JS visitors
-       read them as written: set them to brand.name - hero.headline and hero.sub. -->
-  <title>Acme - scroll-driven hero</title>
-  <meta name="description" content="Replace with a real description before shipping." />
+  <!-- Everything config.js controls is also written into this file by
+       scripts/bake_template.mjs, so the page is complete with JavaScript
+       disabled and for crawlers that do not run it. Edit config.js, then bake;
+       do not edit the baked text here. -->
+  <title>Acme - The thing you are selling</title>
+  <meta name="description" content="Say what it does and who it is for, without adjectives." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,14 +51,14 @@
     <div class="hero__grain" aria-hidden="true"></div>
     <div class="hero__vignette" aria-hidden="true"></div>
     <div class="hero__frame" aria-hidden="true"></div>
-    <p class="hero__mark" data-bind="brand.name"></p>
+    <p class="hero__mark" data-bind="brand.name">Acme</p>
 
     <div class="hero__copy">
-      <p class="hero__eyebrow" data-bind="hero.eyebrow"></p>
-      <h1 class="hero__headline" data-bind="hero.headline"></h1>
-      <p class="hero__sub" data-bind="hero.sub"></p>
-      <a class="button" data-bind-href="hero.cta.href" data-bind="hero.cta.label"></a>
-      <p class="visually-hidden" data-bind="hero.animationDescription"></p>
+      <p class="hero__eyebrow" data-bind="hero.eyebrow">Introducing</p>
+      <h1 class="hero__headline" data-bind="hero.headline">The thing you are selling</h1>
+      <p class="hero__sub" data-bind="hero.sub">Say what it does and who it is for, without adjectives.</p>
+      <a class="button" data-bind-href="hero.cta.href" data-bind="hero.cta.label" href="#cta">Book a demo</a>
+      <p class="visually-hidden" data-bind="hero.animationDescription">The product rotates slowly against a lit backdrop, revealing its side profile and rear panel.</p>
     </div>
 
     <div class="loader" data-loader>
@@ -69,13 +71,31 @@
 
   <main id="content">
     <!-- Sections are real HTML at a visible resting state. If they only existed
-         to be revealed by GSAP, they would vanish with JavaScript disabled. -->
-    <div class="sections" data-sections></div>
+         to be revealed by GSAP, they would vanish with JavaScript disabled.
+         bake_template.mjs writes them between the two markers from config.js. -->
+    <div class="sections" data-sections>
+      <!-- sections:start -->
+      <section class="panel" id="what">
+        <div class="panel__card">
+          <p class="panel__kicker">What it is</p>
+          <h2 class="panel__title">A claim a skeptic would accept</h2>
+          <p class="panel__body">Two or three sentences. Concrete. No superlatives.</p>
+        </div>
+      </section>
+      <section class="panel" id="proof">
+        <div class="panel__card">
+          <p class="panel__kicker">Proof</p>
+          <h2 class="panel__title">The number that makes it credible</h2>
+          <p class="panel__body">A measurement, a named customer, or a guarantee. Something falsifiable.</p>
+        </div>
+      </section>
+      <!-- sections:end -->
+    </div>
 
     <section class="cta" id="cta">
-      <h2 data-bind="cta.title"></h2>
-      <p data-bind="cta.body"></p>
-      <a class="button button--large" data-bind-href="cta.href" data-bind="cta.label"></a>
+      <h2 data-bind="cta.title">The one action this page exists to cause</h2>
+      <p data-bind="cta.body">Restate the offer in a sentence.</p>
+      <a class="button button--large" data-bind-href="cta.href" data-bind="cta.label" href="https://example.com/demo">Book a demo</a>
     </section>
   </main>
 

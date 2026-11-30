@@ -19,11 +19,12 @@ directory.
 
 | Path | What it is |
 |---|---|
-| `assets/template/` | The frame-scrub site. Copy it into the project; edit `config.js`, plus the `<title>` and description in `index.html` |
+| `assets/template/` | The frame-scrub site. Copy it into the project; edit `config.js`, then bake it into `index.html` |
 | `assets/motion.config.json` | Frame counts, widths and the budget the gate enforces |
 | `scripts/extract_frames.py` | Clip → evenly sampled PNG frames (ffmpeg) |
 | `scripts/optimize_frames.py` | PNGs → AVIF/WebP ladder, posters and manifest (Pillow ≥ 11.3) |
 | `scripts/check_budget.py` | The gate: exits 1 on a breach and prints what to cut |
+| `scripts/bake_template.mjs` | Writes `config.js` into the static HTML, so the page is complete without JavaScript (Node 18+) |
 | `scripts/compress_glb.sh` | Meshopt and WebP compression for a GLB (WebGL path only) |
 | `references/` | The reasoning behind each default; read as needed |
 
@@ -133,10 +134,24 @@ Edit only `template/config.js`: copy, colours, fonts, section order. `src/motion
 engine and must not need changes between projects. If it does, something
 belongs in config instead.
 
-Then set the static `<title>` and meta description in `template/index.html` to
-the same text: `brand.name - hero.headline` and `hero.sub`. `bind.js` rewrites
-both at runtime, but crawlers and visitors without JavaScript read the static
-tags, which ship as an Acme placeholder.
+Then bake the config into the static HTML:
+
+```bash
+node <skill>/scripts/bake_template.mjs template
+```
+
+`bind.js` fills the page from `config.js` at runtime. A visitor with JavaScript
+disabled, a failed module load, or a crawler that does not run scripts sees
+only what `index.html` contains as served, which without this step is a poster
+with no headline, sections or link text. The bake writes the same values into
+the markup, plus the `<title>`, the meta description and the brand colours.
+Run it again after every config change; `--check` exits 1 when the HTML is out
+of date, which is the form to put in CI. Do not edit the baked text by hand:
+the next bake overwrites it.
+
+Without Node, set the same text in `index.html` by hand: every `data-bind`
+element, each `data-bind-href` link's `href`, the sections, the `<title>`
+(`brand.name - hero.headline`) and the description (`hero.sub`).
 
 The template loads GSAP and Lenis from a CDN through an import map, so it runs
 from any static host with no build step.

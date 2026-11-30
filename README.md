@@ -23,7 +23,7 @@ source clip ──▶ extract N frames ──▶ responsive ladder ──▶ bud
 | `motion.config.json` | Link to the skill's budget config: frame counts, widths and the limits CI enforces |
 | `docs/` | The GitHub Pages site: landing page, the [WebGL examples](docs/examples/), the [page kit](docs/kit/) and the [Fold](docs/examples/vgpu/README.md) WebGPU study |
 | `scripts/` | Repository tooling: demo frames, CDN-free vendoring, the example gate, browser tests |
-| `tests/` | Unit tests for the gate, the pipeline, the decode cache, rung selection and the page kit |
+| `tests/` | Unit tests for the gate, the pipeline, the decode cache, rung selection, the template bake and the page kit |
 
 The examples: [Harbor](https://dimeloper.github.io/motion-site-kit/examples/local/) orbits a loaf, [Vortex](https://dimeloper.github.io/motion-site-kit/examples/saas/) peels particles off a titanium band, [Halo](https://dimeloper.github.io/motion-site-kit/examples/commerce/) lifts rings of light off stone, and [Fold](https://dimeloper.github.io/motion-site-kit/examples/vgpu/demo/) is a scroll-driven WebGPU material.
 
@@ -84,7 +84,13 @@ To reskin the standalone template with that same ladder:
 cd template && python3 -m http.server 8080
 ```
 
-Then edit `template/config.js`: copy, colours, fonts, section order. Set the `<title>` and meta description in `template/index.html` to match, for crawlers and visitors without JavaScript. Nothing else needs to change.
+Then edit `template/config.js`: copy, colours, fonts, section order. Nothing else is edited by hand. Before publishing, write the config into the static HTML:
+
+```bash
+node skills/motion-website/scripts/bake_template.mjs template
+```
+
+`bind.js` fills the page from `config.js` at runtime, so without this step a visitor with JavaScript disabled, or a crawler that does not run scripts, gets the poster and no headline, sections or link text. The bake writes the same values into `template/index.html`, along with the `<title>`, the meta description and the brand colours. It needs Node 18 or newer and no packages. `--check` exits 1 when the HTML is out of date, for CI.
 
 #### Bring your own clip
 
@@ -190,6 +196,7 @@ The Remotion caveat matters for client work: a solo freelancer can use it free i
 
 - Python 3.10+ with `Pillow>=11.3` (AVIF support)
 - `ffmpeg` and `ffprobe` on PATH
+- Node 18+ for `bake_template.mjs`, which writes the config into the static HTML
 - Any static host
 
 ## Docs
