@@ -5,6 +5,6 @@
  */
 
 import { initPageChrome } from '../../shared/page-chrome.js';
-import { CONFIG } from '../config.js?v=12';
+import { CONFIG } from '../config.js?v=13';
 
 initPageChrome({ nav: CONFIG.nav, revealThreshold: null });

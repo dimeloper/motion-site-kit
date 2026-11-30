@@ -1,5 +1,5 @@
-import { RECIPES } from './recipes.js?v=13';
-import { compose, planPage } from './compose.js?v=13';
+import { RECIPES } from './recipes.js?v=14';
+import { compose, planPage } from './compose.js?v=14';
 const key = new URLSearchParams(location.search).get('recipe') || 'studio';
 const recipe = RECIPES[key] || RECIPES.studio;
 document.body.dataset.recipe = RECIPES[key] ? key : 'studio';

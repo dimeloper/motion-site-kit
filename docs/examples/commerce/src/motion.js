@@ -5,7 +5,7 @@
  */
 
 import { startWebGLHero } from '../../shared/hero.js';
-import { CONFIG } from '../config.js?v=12';
-import { createHaloScene } from './scene.js?v=12';
+import { CONFIG } from '../config.js?v=13';
+import { createHaloScene } from './scene.js?v=13';
 
 export const initMotion = startWebGLHero({ config: CONFIG, createScene: createHaloScene, label: 'halo' });

@@ -18,5 +18,45 @@
     "width": 1280,
     "height": 1707,
     "quality": 84
+  },
+  {
+    "source": "docs/examples/commerce/images/poster.jpg",
+    "output": "docs/examples/commerce/images/poster.webp",
+    "sourceSha256": "58149556c52ab85e08f34827adfd4f4a6c77b2ed7ce7d1b879bc729b304281d7",
+    "sourceBytes": 323345,
+    "outputBytes": 69260,
+    "width": 1600,
+    "height": 892,
+    "quality": 84
+  },
+  {
+    "source": "docs/examples/commerce/images/pillar.jpg",
+    "output": "docs/examples/commerce/images/pillar.webp",
+    "sourceSha256": "59b8ce0f1ecf7d076971560b8cdca51a55196c1615389eb3d7ec3b4e8d0b639c",
+    "sourceBytes": 492683,
+    "outputBytes": 193344,
+    "width": 1280,
+    "height": 1714,
+    "quality": 84
+  },
+  {
+    "source": "docs/examples/commerce/images/grain.jpg",
+    "output": "docs/examples/commerce/images/grain.webp",
+    "sourceSha256": "40cd5faf1f58d7dc0e5f5acfc2538b28a300a96f0d146cea6cb02d8718a85cae",
+    "sourceBytes": 1013588,
+    "outputBytes": 474638,
+    "width": 1280,
+    "height": 1714,
+    "quality": 84
+  },
+  {
+    "source": "docs/examples/commerce/images/table.jpg",
+    "output": "docs/examples/commerce/images/table.webp",
+    "sourceSha256": "1dc2c2eb90d9441be0142e25e4b6d48a25598e3eb4f1f369b4dc09c34a97752a",
+    "sourceBytes": 236534,
+    "outputBytes": 59292,
+    "width": 1280,
+    "height": 955,
+    "quality": 84
   }
 ]

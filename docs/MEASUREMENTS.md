@@ -12,13 +12,15 @@ idle, then sums the encoded bytes Chrome's DevTools protocol reports. Pinned npm
 modules replace the CDN imports and are served uncompressed. External font
 requests are included. The script does not scroll, so lazy images below the
 fold are excluded. [Raw observations](page-resource-measurements.json).
+This table was observed again on 30 November 2026 with Chrome 158, after
+Halo's images were encoded as WebP.
 
 | Page | Observed bytes |
 | --- | ---: |
-| Docs home (frame scrub) | 1,235,548 |
-| Harbor | 4,196,181 |
-| Vortex | 2,239,785 |
-| Halo | 3,919,456 |
+| Docs home (frame scrub) | 1,239,148 |
+| Harbor | 4,196,949 |
+| Vortex | 2,240,573 |
+| Halo | 3,665,784 |
 | Fold | 600,932 |
 
 Every page reached ready with no failed requests. The pages carry different
@@ -26,9 +28,13 @@ content, so these totals are not an engine speed ranking. The harness serves
 the full uncompressed Three.js module; a production host that bundles and
 compresses it will transfer less. Fold is already bundled.
 
-Harbor's delivery images are WebP encodings of the original JPEGs, which cut
-those two assets by 75.7%. [image-optimization.json](image-optimization.json)
-records the source hashes, dimensions and encoder settings.
+Harbor's and Halo's delivery images are WebP encodings of the original JPEGs.
+That cut Harbor's two assets by 75.7% and Halo's four by 61.4% (2,066,150 to
+796,534 bytes). Only Halo's poster is in the table above: it fell from 323,345
+to 69,260 bytes, which is the whole of Halo's 253,672-byte drop from the
+September observation. Its other three images load lazily below the fold.
+[image-optimization.json](image-optimization.json) records the source hashes,
+dimensions and encoder settings.
 
 ```bash
 npm ci --prefix scripts/hero-clip
