@@ -1,17 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { bake, loadConfig } from '../skills/motion-website/scripts/bake_template.mjs';
+import { bake as bakeWith, bakeDir, loadConfig } from '../skills/motion-website/scripts/bake_template.mjs';
 
 const templateDir = new URL('../skills/motion-website/assets/template/', import.meta.url);
 const html = await readFile(new URL('index.html', templateDir), 'utf8');
 const config = await loadConfig(new URL('config.js', templateDir));
 
 const variant = (changes) => ({ ...structuredClone(config), ...changes });
+// The committed template loads its fonts from Google; tests/test_vendor.mjs covers the other sources.
+const bake = (page, settings) => bakeWith(page, settings, { fonts: 'google' });
 
-test('the committed template is baked from its config', () => {
-  assert.equal(bake(html, config), html,
-    'run: node skills/motion-website/scripts/bake_template.mjs template');
+test('the committed template is baked from its config', async () => {
+  const { baked, fonts } = await bakeDir(new URL('.', templateDir).pathname);
+  assert.equal(fonts, 'google', 'the committed template must not carry vendored fonts');
+  assert.ok(baked === html, 'template/index.html is out of date: run node skills/motion-website/scripts/bake_template.mjs template');
 });
 
 test('no bound element is empty in the served HTML', () => {

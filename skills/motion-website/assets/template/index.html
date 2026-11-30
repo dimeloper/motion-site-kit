@@ -10,16 +10,23 @@
   <title>Acme - The thing you are selling</title>
   <meta name="description" content="Say what it does and who it is for, without adjectives." />
 
+  <!-- Web fonts, written by bake_template.mjs. By default these are the
+       preconnects for the Google Fonts stylesheet bind.js adds; after
+       vendor_template.mjs they are one link to vendor/fonts/fonts.css. -->
+  <!-- fonts:start -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- fonts:end -->
 
   <link rel="preload" as="image" href="frames/poster/960.webp" imagesrcset="frames/poster/640.webp 640w, frames/poster/960.webp 960w, frames/poster/1600.webp 1600w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="src/styles.css" />
 
   <!--
-    Zero-build setup: an import map against a CDN, so the template runs from any
-    static host with no toolchain. To move to npm + a bundler, delete this block,
-    run `npm i lenis gsap`, and point your bundler at src/motion.js.
+    Zero-build setup: an import map, so the template runs from any static host
+    with no toolchain. It points at a CDN until scripts/vendor_template.mjs
+    copies the libraries into vendor/ and rewrites it; do that before shipping
+    a client site. To move to npm + a bundler instead, delete this block, run
+    `npm i lenis gsap`, and point your bundler at src/motion.js.
   -->
   <script type="importmap">
   {

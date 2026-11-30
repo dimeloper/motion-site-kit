@@ -22,8 +22,8 @@ source clip ──▶ extract N frames ──▶ responsive ladder ──▶ bud
 | `template/` | Link to the skill's `assets/template/`, the default frame-scrub site. Edit `config.js`; keep `src/motion.js` |
 | `motion.config.json` | Link to the skill's budget config: frame counts, widths and the limits CI enforces |
 | `docs/` | The GitHub Pages site: landing page, the [WebGL examples](docs/examples/), the [page kit](docs/kit/) and the [Fold](docs/examples/vgpu/README.md) WebGPU study |
-| `scripts/` | Repository tooling: demo frames, CDN-free vendoring, the example gate, browser tests |
-| `tests/` | Unit tests for the gate, the pipeline, the decode cache, rung selection, the template bake and the page kit |
+| `scripts/` | Repository tooling: demo frames, self-hosting the libraries and fonts, the example gate, browser tests |
+| `tests/` | Unit tests for the gate, the pipeline, the decode cache, rung selection, the template bake, vendoring and the page kit |
 
 The examples: [Harbor](https://dimeloper.github.io/motion-site-kit/examples/local/) orbits a loaf, [Vortex](https://dimeloper.github.io/motion-site-kit/examples/saas/) peels particles off a titanium band, [Halo](https://dimeloper.github.io/motion-site-kit/examples/commerce/) lifts rings of light off stone, and [Fold](https://dimeloper.github.io/motion-site-kit/examples/vgpu/demo/) is a scroll-driven WebGPU material.
 
@@ -109,15 +109,17 @@ python3 skills/motion-website/scripts/check_budget.py --config motion.config.jso
 
 `optimize_frames.py` also writes one poster per rung to `template/frames/poster/`, which the page's `<img>` loads by fixed name, so a different frame count never breaks the hero image.
 
-#### No CDN
+#### Self-host the libraries and fonts
 
-The template resolves GSAP and Lenis through an import map pointed at a CDN, so it runs from any static host with no toolchain. To drop the third-party runtime dependency:
+As copied, the template loads GSAP and Lenis from esm.sh through an import map and its web fonts from Google Fonts. That is what lets it run from any static host with no toolchain. It also means every visitor's browser contacts two other companies, the page depends on their uptime, and the scripts arrive with no integrity check. A German court ruled in January 2022 (LG München I, 3 O 17493/20) that loading Google Fonts from Google's servers passes the visitor's IP address to Google without a legal basis, so do not ship a site for an EU client that way.
 
 ```bash
-./scripts/vendor.sh
+node skills/motion-website/scripts/vendor_template.mjs template
 ```
 
-This installs both packages, copies their ESM builds into `template/vendor/` and rewrites the import map to local paths.
+This downloads both libraries at the versions the import map pins, and the fonts `config.js` names, into `template/vendor/`. It rewrites the import map, re-bakes `index.html` so the font link is local, and stores each font's licence text next to the files. Afterwards the page makes no third-party request. It needs npm and network access while it runs. Pass `--subsets latin,latin-ext` to keep only those character ranges; the default keeps every range the font offers. Run it again after changing a font in `config.js`: the bake refuses to continue with fonts vendored for a different family. `./scripts/vendor.sh` is a shortcut for the same command.
+
+The published site in `docs/` is self-hosted the same way. Its libraries and fonts are committed under `docs/vendor/`, because GitHub Pages serves what is in the repository.
 
 ## Using it as an agent skill
 
@@ -165,6 +167,7 @@ python3 scripts/check_example_budget.py
 python3 scripts/sync_engine.py --check
 node --test tests/*.mjs
 npm ci --prefix scripts/hero-clip
+node scripts/vendor_docs.mjs --check
 npm run test:motion --prefix scripts/hero-clip
 npm ci --prefix docs/examples/vgpu
 npm run check --prefix docs/examples/vgpu
@@ -172,9 +175,11 @@ npm run check --prefix docs/examples/vgpu
 
 The pipeline test runs extraction, encoding and the gate on a synthetic clip. It skips when ffmpeg or Pillow is missing; CI installs both and sets `REQUIRE_PIPELINE=1` so it cannot skip there.
 
-Browser tests need Node 22.12+ and Chrome; off macOS, set `CHROME_PATH`. They serve pinned local GSAP, Lenis and Three.js packages. They cover forward and reverse canvas output, the decoded-memory bound, pinning after a slow preload, resize handling, WebGL idle drawing, GPU leaks across bfcache restores, the menu scroll lock, context loss, failure recovery, configuration errors and accessibility. Safari and physical-iPhone runs are described in the [QA checklist](skills/motion-website/references/qa.md#automated-checks). None of it replaces a real phone on cellular.
+Browser tests need Node 22.12+ and Chrome; off macOS, set `CHROME_PATH`. They run against the libraries and fonts committed in `docs/vendor`, and fail if any page requests another origin. They cover forward and reverse canvas output, the decoded-memory bound, pinning after a slow preload, resize handling, WebGL idle drawing, GPU leaks across bfcache restores, the menu scroll lock, context loss, failure recovery, configuration errors and accessibility. Safari and physical-iPhone runs are described in the [QA checklist](skills/motion-website/references/qa.md#automated-checks). None of it replaces a real phone on cellular.
 
 The frame gate checks actual bytes, every advertised frame and format, the posters and manifest consistency. `--strict` requires a ladder to exist; without it a fresh template clone skips cleanly. Only `docs/frames` is a committed ladder. `check_example_budget.py` caps each example GLB at 2 MiB, each example's first-party JavaScript at 128 KiB, each delivered image at 640 KiB and each hero poster at 256 KiB. It fails on any model or image that nothing references, and on a page that loads a retained JPEG master instead of its encoded WebP.
+
+`docs/vendor` holds the libraries and fonts the published site uses. `vendor_docs.mjs --check` compares every library file byte for byte with the packages pinned in `scripts/hero-clip/package.json`, and checks that each font file is referenced and has its licence text. To change a version, edit that `package.json`, run `npm install --prefix scripts/hero-clip`, then `node scripts/vendor_docs.mjs`.
 
 `docs/src` holds a copy of the frame engine, because GitHub Pages cannot follow the `template/` symlink out of `docs/`. After editing `template/src`, run `python3 scripts/sync_engine.py --write`. CI rejects drift. The [measurement report](docs/MEASUREMENTS.md) records local page resources and texture estimates, and what they do not establish.
 
@@ -183,10 +188,11 @@ The frame gate checks actual bytes, every advertised frame and format, the poste
 | | License | Notes |
 |---|---|---|
 | This kit's code | MIT | Including the skill, scripts and template |
-| GSAP + ScrollTrigger | Free, commercial use included | Since April 2025. One carve-out: no building a competing no-code animation builder |
+| GSAP + ScrollTrigger | Free, commercial use included | Since April 2025. One carve-out: no building a competing no-code animation builder. Not MIT: the copy in `docs/vendor/gsap` stays under GSAP's own license |
 | Lenis | MIT | |
 | Three.js | MIT | WebGL examples only |
 | Manrope | SIL Open Font License | Self-hosted on the docs site; license text alongside |
+| Cormorant Garamond, Figtree, IBM Plex Sans, Outfit, Syne | SIL Open Font License | Example fonts, self-hosted in `docs/vendor/fonts` with their license texts |
 | Example images and models | Their own terms | Not covered by MIT. See [the asset register](docs/examples/ASSETS.md) |
 | Remotion | **Not MIT** | Free up to 3 people; a Company License at 4+. Optional path only |
 
@@ -196,7 +202,7 @@ The Remotion caveat matters for client work: a solo freelancer can use it free i
 
 - Python 3.10+ with `Pillow>=11.3` (AVIF support)
 - `ffmpeg` and `ffprobe` on PATH
-- Node 18+ for `bake_template.mjs`, which writes the config into the static HTML
+- Node 18+ for `bake_template.mjs`, which writes the config into the static HTML, and npm for `vendor_template.mjs`
 - Any static host
 
 ## Docs

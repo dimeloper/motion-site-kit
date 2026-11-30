@@ -25,6 +25,7 @@ directory.
 | `scripts/optimize_frames.py` | PNGs → AVIF/WebP ladder, posters and manifest (Pillow ≥ 11.3) |
 | `scripts/check_budget.py` | The gate: exits 1 on a breach and prints what to cut |
 | `scripts/bake_template.mjs` | Writes `config.js` into the static HTML, so the page is complete without JavaScript (Node 18+) |
+| `scripts/vendor_template.mjs` | Copies GSAP, Lenis and the config's fonts into `template/vendor`, so the page makes no third-party request (Node 18+ and npm) |
 | `scripts/compress_glb.sh` | Meshopt and WebP compression for a GLB (WebGL path only) |
 | `references/` | The reasoning behind each default; read as needed |
 
@@ -153,8 +154,26 @@ Without Node, set the same text in `index.html` by hand: every `data-bind`
 element, each `data-bind-href` link's `href`, the sections, the `<title>`
 (`brand.name - hero.headline`) and the description (`hero.sub`).
 
-The template loads GSAP and Lenis from a CDN through an import map, so it runs
-from any static host with no build step.
+As copied, the template loads GSAP and Lenis from esm.sh through an import map
+and its fonts from Google Fonts, so it runs from any static host with no build
+step. Do not ship it that way for a client. Every visitor's browser would
+contact two other companies, the hero would depend on their uptime, and a
+German court ruled in January 2022 (LG München I, 3 O 17493/20) that loading
+Google Fonts from Google's servers passes the visitor's IP address on without
+a legal basis. Before the site goes live, self-host both:
+
+```bash
+node <skill>/scripts/vendor_template.mjs template
+```
+
+This downloads the libraries at the versions the import map pins and the fonts
+`config.js` names into `template/vendor/`, rewrites the import map, re-bakes
+`index.html` with a local font link, and stores each font's licence text
+beside the files. It needs npm and network access while it runs. Add
+`--subsets latin,latin-ext` when the copy only uses those character ranges.
+Commit `template/vendor/` with the site. Run the script again after changing a
+font in `config.js`; the bake stops if the vendored fonts are for a different
+family, rather than quietly pointing the page back at Google.
 
 ### 6. Verify
 

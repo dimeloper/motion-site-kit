@@ -50,6 +50,7 @@ opacity 1. Background tabs throttle `requestAnimationFrame` and GSAP.
 
 - [ ] **Turn on reduced motion in the OS.** The page shows the static poster and stays fully readable and navigable, with no pinned section and no dead scroll space.
 - [ ] **Turn on Data Saver** in Chrome and confirm the fallback triggers.
+- [ ] **No third-party requests.** Open the network panel, reload, and filter by domain: every request should go to the site's own host. A request to `esm.sh`, `fonts.googleapis.com` or `fonts.gstatic.com` means `scripts/vendor_template.mjs` has not been run, or was not run again after a font change.
 - [ ] **Disable JavaScript.** The content is still there, the poster still loads, and no loader is visible. An empty headline means `index.html` was not baked after the last config change; run `scripts/bake_template.mjs`.
 
 ## Browsers

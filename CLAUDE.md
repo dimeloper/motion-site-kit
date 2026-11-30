@@ -18,6 +18,7 @@ page, not here.
 - `skills/motion-website/` is self-contained: `SKILL.md`, `references/`, `scripts/`, and `assets/` holding the template and `motion.config.json`. A copied skill directory must work on its own, so nothing inside it may be a symlink or point outside it.
 - Root `template/` and `motion.config.json` are symlinks into `skills/motion-website/assets/`, so commands and CI read naturally from the root.
 - `docs/` is what GitHub Pages serves. Pages cannot follow a symlink out of `docs/`, so `docs/src/` holds a copy of the frame engine. `scripts/sync_engine.py --write` updates it; CI fails on drift. Never edit `docs/src/{motion,frame-cache,validate-config,ladder}.js` directly.
+- `docs/vendor/` holds the libraries (GSAP, Lenis, the parts of Three.js the examples import) and web fonts the published site uses, with their licence files. `scripts/vendor_docs.mjs` writes it from the packages pinned in `scripts/hero-clip/package.json`; `--check` fails in CI on any drift. Never edit a file in it by hand.
 - `docs/examples/{local,saas,commerce}` are Harbor, Vortex and Halo. They share one runtime in `docs/examples/shared/`: `hero.js`, `page-chrome.js`, `smooth-scroll.js` and `lifecycle.js`. Each example keeps only brand logic in its own `config.js` and `src/{bind,motion,page,scene}.js`.
 - `docs/examples/vgpu/` is Fold. Its published build in `demo/` is committed, and `npm run check` there proves it matches the source byte for byte.
 
@@ -56,6 +57,20 @@ a failed module load watches a bar that never fills.
 LCP candidate, LCP is measured at the end of preload. The `<img>` loads
 `frames/poster/{width}.webp` by fixed name; never point it at a frame index.
 
+**The published site makes no third-party request.** Everything `docs/` loads
+comes from `docs/vendor/` or the site itself: no esm.sh, no Google Fonts. The
+browser suite fails on any request to another origin and
+`tests/test_vendor.mjs` fails on a third-party host in any served file. The
+template is different on purpose: it ships on the CDN so it runs as copied,
+and `scripts/vendor_template.mjs` in the skill self-hosts it. A vendored
+template must never fall back to Google: `bind.js` skips its font injection
+when the head has `link[data-fonts]`, and the bake stops on a stale font set.
+
+**The Google Fonts stylesheet is never in the template's head.** `bind.js`
+adds it at runtime, because a cross-origin stylesheet in the head blocks first
+paint and delays the poster, which is the LCP image. Only the self-hosted
+`vendor/fonts/fonts.css` is linked statically.
+
 **Kit URLs share one version.** Every import of a `docs/kit/` module and every
 link to its stylesheets carries the same `?v=`. `tests/test_kit.mjs` enforces
 it. Bump them all together.
@@ -74,7 +89,9 @@ Release through `releaseRenderer()` and dispose post-processing passes yourself.
 - **Safari 26.6** has no scroll anchoring (`overflow-anchor` is unsupported), so layout inserted above the viewport moves the page. Chrome and Firefox anchor. The late-pin test therefore lives in the Safari suite; the Chrome version switches anchoring off to approximate it.
 - **three r170** `EffectComposer.dispose()` does not dispose passes, and `WebGLState` leaves four 1×1 placeholder textures per renderer that `renderer.dispose()` never deletes.
 - **Remotion**: not MIT. Free up to 3 people, Company License at 4+. A solo freelancer is free if the deliverable is rendered output; handing over the Remotion project aggregates both headcounts. Optional path only — ffmpeg extraction is the license-free default.
-- **Pinned versions**: gsap 3.15.0, lenis 1.3.26, three 0.170.0, Pillow ≥11.3 (AVIF), vgpu 0.4.1.
+- **Import-map addresses** must start with `./`, `../` or `/`. Chrome ignores a bare `vendor/x.js` and the specifier then fails to resolve ("blocked by a null value"); checked in Chrome 158, 2026-11-30.
+- **Google Fonts css2** serves per-subset woff2 with `unicode-range` only to a browser user agent, and returns the faces a family has when asked for an axis it lacks (Syne has no italic; the request still succeeds). Checked 2026-11-30.
+- **Pinned versions**: gsap 3.15.0, lenis 1.3.26, three 0.170.0, Pillow ≥11.3 (AVIF), vgpu 0.4.1. The JS versions are pinned once in `scripts/hero-clip/package.json`, and in the template's import map for the template.
 
 ## Bugs already found and fixed — don't reintroduce
 
@@ -91,6 +108,8 @@ Release through `releaseRenderer()` and dispose post-processing passes yourself.
 11. Halo never disposed its bloom pass, and no scene freed its PMREM target or rect-area lookup textures, so each bfcache restore leaked GPU memory on the reused context.
 12. Vortex and Halo rendered every frame while idle; Halo ran a full bloom composite 60 times a second for an unchanging image.
 13. The kit's `el()` rendered a literal `0` for an empty list guard, and `inferFamily` classified the catalog's own stat-stack sample as hours.
+14. `scripts/vendor.sh` rewrote the import map to bare addresses (`vendor/gsap/index.js`), which browsers ignore, so a vendored template never left its poster. Nothing loaded the result in a browser. Addresses now start with `./` and `rewriteImportMap` rejects anything else.
+15. The template rendered no headline, sections or link text without JavaScript, while its comments claimed it did. `bake_template.mjs` writes the config into the HTML.
 
 ## What's stubbed
 

@@ -5,40 +5,27 @@
  */
 
 import { CONFIG } from '../config.js';
-
-const SYSTEM_FONTS = new Set([
-  'georgia',
-  'serif',
-  'sans-serif',
-  'monospace',
-  'system-ui',
-  'ui-sans-serif',
-  'ui-serif',
-  'ui-monospace',
-  '-apple-system',
-  'blinkmacsystemfont',
-  'arial',
-  'helvetica',
-]);
+import { googleFontsUrl, webFamilies } from './fonts.js';
 
 const get = (path, source = CONFIG) =>
   path.split('.').reduce((value, key) => (value == null ? value : value[key]), source);
 
-function familyName(stack) {
-  return (stack || '').split(',')[0].replace(/['"]/g, '').trim();
-}
-
+/**
+ * Load the web fonts from Google Fonts, unless the page hosts its own.
+ *
+ * After vendor_template.mjs the baked head carries <link data-fonts> pointing
+ * at vendor/fonts/fonts.css, and this does nothing: a self-hosted page must
+ * never ask Google for anything. Otherwise the stylesheet is added here
+ * rather than in the head, so it cannot block first paint of the poster.
+ */
 function loadFonts() {
-  const families = [CONFIG.brand.displayFont, CONFIG.brand.bodyFont]
-    .map(familyName)
-    .filter((name, index, all) => name && !SYSTEM_FONTS.has(name.toLowerCase()) && all.indexOf(name) === index);
-  if (!families.length) return;
-  const params = families
-    .map((name) => `family=${encodeURIComponent(name)}:ital,wght@0,400;0,600;0,700;1,400`)
-    .join('&');
+  if (document.querySelector('link[data-fonts]')) return;
+  const href = googleFontsUrl(webFamilies(CONFIG.brand));
+  if (!href) return;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = `https://fonts.googleapis.com/css2?${params}&display=swap`;
+  link.href = href;
+  link.dataset.fonts = '';
   document.head.appendChild(link);
 }
 
